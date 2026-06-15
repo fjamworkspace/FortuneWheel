@@ -137,52 +137,47 @@ function drawWheel(angle) {
 }
 
 function drawSegmentLabel(seg, midAngle) {
-  ctx.save();
-  ctx.translate(CX, CY);
-  ctx.rotate(midAngle);
+  /* Place text at the segment midpoint radially, but keep it horizontal. */
+  const dist = R * 0.60;
+  const tx   = CX + dist * Math.cos(midAngle);
+  const ty   = CY + dist * Math.sin(midAngle);
 
+  ctx.save();
   ctx.textAlign    = 'center';
   ctx.textBaseline = 'middle';
 
-  const textX = R * 0.60;  /* radial offset from center */
-
   if (!seg.isPrize) {
-    /* ── پوچ ── */
     ctx.font        = 'bold 28px Vazirmatn, Tahoma, sans-serif';
     ctx.fillStyle   = RED;
     ctx.shadowColor = RED;
     ctx.shadowBlur  = 14;
-    ctx.fillText('پوچ', textX, 0);
+    ctx.fillText('پوچ', tx, ty);
   } else {
-    /* ── Prize ── (3 lines: amount / تومان / جایزه) */
     const lineH = 22;
     const lines  = seg.lines;
     const total  = lines.length;
 
     lines.forEach((line, li) => {
-      const y = (li - (total - 1) / 2) * lineH;
+      const y = ty + (li - (total - 1) / 2) * lineH;
 
       if (li === 0) {
-        /* amount — gold, large */
         ctx.font        = 'bold 20px Vazirmatn, Tahoma, sans-serif';
         ctx.fillStyle   = GOLD;
         ctx.shadowColor = GOLD;
         ctx.shadowBlur  = 16;
       } else if (li === 1) {
-        /* تومان — muted */
         ctx.font        = '13px Vazirmatn, Tahoma, sans-serif';
         ctx.fillStyle   = '#bbbbbb';
         ctx.shadowColor = 'transparent';
         ctx.shadowBlur  = 0;
       } else {
-        /* جایزه — accent */
         ctx.font        = 'bold 14px Vazirmatn, Tahoma, sans-serif';
         ctx.fillStyle   = '#ff7043';
         ctx.shadowColor = '#ff7043';
         ctx.shadowBlur  = 8;
       }
 
-      ctx.fillText(line, textX, y);
+      ctx.fillText(line, tx, y);
     });
   }
 
