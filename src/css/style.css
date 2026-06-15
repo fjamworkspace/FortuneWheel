@@ -1,0 +1,374 @@
+/* ============================================================
+   WHEEL OF FORTUNE — style.css
+   ============================================================ */
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Design tokens ── */
+:root {
+  --red:        #e53935;
+  --red-dark:   #b71c1c;
+  --red-glow:   rgba(229, 57, 53, 0.55);
+  --red-soft:   rgba(229, 57, 53, 0.18);
+  --gold:       #ffd600;
+  --gold-glow:  rgba(255, 214, 0, 0.55);
+  --bg:         #080808;
+  --card-bg:    #101010;
+  --border:     #1e1e1e;
+  --text-muted: #888888;
+  --white:      #ffffff;
+
+  --wheel-size: 480px;
+  --ease-out:   cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --font:       'Vazirmatn', 'Tahoma', 'Arial', sans-serif;
+}
+
+/* ── Base ── */
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  direction: rtl;
+  color: var(--white);
+  overflow: hidden;
+}
+
+/* ── Background radial glow ── */
+.bg-radial {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 50%,
+      rgba(160, 0, 0, 0.10) 0%,
+      transparent 68%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── App layout ── */
+.app {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 36px;
+  padding: 28px 20px 48px;
+}
+
+/* ── Header ── */
+.app-header { text-align: center; }
+
+.header-icon {
+  font-size: 2.8rem;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 0 12px var(--red-glow));
+}
+
+.title {
+  font-size: 2.6rem;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  color: var(--white);
+  text-shadow: 0 0 30px var(--red-soft);
+}
+
+.title-accent {
+  color: var(--red);
+  text-shadow:
+    0 0 10px var(--red),
+    0 0 28px var(--red-glow),
+    0 0 60px var(--red-soft);
+}
+
+.subtitle {
+  margin-top: 8px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+/* ── Wheel section ── */
+.wheel-section {
+  position: relative;
+  width: calc(var(--wheel-size) + 28px);
+  height: calc(var(--wheel-size) + 28px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Neon outer ring */
+.outer-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid var(--red);
+  box-shadow:
+    0 0 14px var(--red-glow),
+    0 0 40px var(--red-glow),
+    0 0 90px var(--red-soft),
+    inset 0 0 30px rgba(229, 57, 53, 0.06);
+  pointer-events: none;
+  z-index: 4;
+  transition: box-shadow 0.3s ease;
+}
+
+.wheel-section.spinning .outer-ring {
+  animation: ring-pulse 0.7s ease-in-out infinite;
+}
+
+@keyframes ring-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 14px var(--red-glow),
+      0 0 40px var(--red-glow),
+      0 0 90px var(--red-soft);
+  }
+  50% {
+    box-shadow:
+      0 0 28px var(--red-glow),
+      0 0 70px var(--red-glow),
+      0 0 140px rgba(229, 57, 53, 0.25);
+  }
+}
+
+/* Pointer */
+.pointer-wrap {
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  filter: drop-shadow(0 2px 10px var(--red));
+}
+
+.pointer {
+  width: 0;
+  height: 0;
+  border-left:  15px solid transparent;
+  border-right: 15px solid transparent;
+  border-top:   34px solid var(--red);
+}
+
+/* Canvas */
+#wheelCanvas {
+  display: block;
+  width: var(--wheel-size);
+  height: var(--wheel-size);
+  border-radius: 50%;
+  position: relative;
+  z-index: 2;
+}
+
+/* Center cap */
+.center-cap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #555, #1a1a1a 60%, #0d0d0d);
+  border: 3px solid var(--red);
+  box-shadow:
+    0 0 16px var(--red-glow),
+    0 0 32px var(--red-soft),
+    inset 0 2px 4px rgba(255,255,255,0.08);
+  z-index: 10;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.center-cap__inner {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #aaa, #333);
+}
+
+/* ── Spin button ── */
+.spin-btn {
+  position: relative;
+  padding: 17px 76px;
+  font-family: var(--font);
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--white);
+  background: linear-gradient(150deg, #d32f2f 0%, #e53935 50%, #c62828 100%);
+  border: none;
+  border-radius: 100px;
+  cursor: pointer;
+  overflow: hidden;
+  letter-spacing: 0.06em;
+  box-shadow:
+    0 0 22px var(--red-glow),
+    0 0 60px rgba(229, 57, 53, 0.22),
+    0 6px 20px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+  user-select: none;
+}
+
+.spin-btn__shine {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 52%;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.16), transparent);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.spin-btn:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.01);
+  box-shadow:
+    0 0 32px var(--red-glow),
+    0 0 90px rgba(229, 57, 53, 0.35),
+    0 12px 28px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.20);
+}
+
+.spin-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.99);
+}
+
+.spin-btn:disabled {
+  opacity: 0.50;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ── Result overlay ── */
+.result-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.90);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 500;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.result-overlay.visible {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.result-card {
+  background: linear-gradient(160deg, #181818 0%, #0f0f0f 100%);
+  border: 2px solid var(--red);
+  border-radius: 28px;
+  padding: 52px 68px 48px;
+  text-align: center;
+  max-width: 440px;
+  width: 90%;
+  box-shadow:
+    0 0 40px var(--red-glow),
+    0 0 100px var(--red-soft),
+    0 32px 80px rgba(0, 0, 0, 0.7);
+  transform: scale(0.72) translateY(24px);
+  transition: transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.result-overlay.visible .result-card {
+  transform: scale(1) translateY(0);
+}
+
+.result-icon {
+  font-size: 5rem;
+  line-height: 1;
+  margin-bottom: 22px;
+  animation: icon-bounce 0.6s 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+}
+
+@keyframes icon-bounce {
+  from { transform: scale(0.4); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+.result-body .result-congrats {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ccc;
+  margin-bottom: 10px;
+}
+
+.result-body .result-prize {
+  font-size: 2.4rem;
+  font-weight: 900;
+  color: var(--gold);
+  text-shadow:
+    0 0 20px var(--gold-glow),
+    0 0 50px rgba(255, 214, 0, 0.25);
+  margin-bottom: 10px;
+  line-height: 1.2;
+}
+
+.result-body .result-prize.no-prize {
+  color: var(--red);
+  text-shadow:
+    0 0 20px var(--red-glow),
+    0 0 50px var(--red-soft);
+}
+
+.result-body .result-sub {
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.result-close {
+  display: inline-block;
+  margin-top: 32px;
+  padding: 14px 48px;
+  font-family: var(--font);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--white);
+  background: linear-gradient(150deg, #d32f2f, #e53935);
+  border: none;
+  border-radius: 100px;
+  cursor: pointer;
+  box-shadow:
+    0 0 22px var(--red-glow),
+    0 4px 14px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+}
+
+.result-close:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 36px var(--red-glow),
+    0 8px 20px rgba(0, 0, 0, 0.55);
+}
+
+/* ── Responsive ── */
+@media (max-width: 560px) {
+  :root { --wheel-size: 310px; }
+
+  .title              { font-size: 1.9rem; }
+  .header-icon        { font-size: 2.2rem; }
+  .spin-btn           { padding: 14px 56px; font-size: 1.2rem; }
+  .result-card        { padding: 40px 28px 36px; }
+  .result-body .result-prize { font-size: 1.85rem; }
+  .center-cap         { width: 36px; height: 36px; }
+}
+
+@media (max-width: 360px) {
+  :root { --wheel-size: 270px; }
+  .spin-btn { padding: 13px 44px; font-size: 1.1rem; }
+}

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>چرخ شانس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="src/css/style.css" />
+</head>
+<body>
+
+  <div class="bg-radial"></div>
+
+  <main class="app">
+
+    <header class="app-header">
+      <div class="header-icon">🎡</div>
+      <h1 class="title">چرخ <span class="title-accent">شانس</span></h1>
+      <p class="subtitle">بچرخون و شانستو امتحان کن!</p>
+    </header>
+
+    <section class="wheel-section" id="wheelWrapper">
+      <div class="outer-ring"></div>
+
+      <div class="pointer-wrap">
+        <div class="pointer"></div>
+      </div>
+
+      <canvas id="wheelCanvas" width="480" height="480"></canvas>
+
+      <div class="center-cap">
+        <div class="center-cap__inner"></div>
+      </div>
+    </section>
+
+    <button id="spinBtn" class="spin-btn" aria-label="چرخاندن چرخ شانس">
+      <span class="spin-btn__shine"></span>
+      <span class="spin-btn__text">چرخاندن</span>
+    </button>
+
+  </main>
+
+  <div class="result-overlay" id="resultOverlay" role="dialog" aria-modal="true">
+    <div class="result-card">
+      <div class="result-icon" id="resultIcon">🎉</div>
+      <div class="result-body" id="resultText"></div>
+      <button class="result-close" id="resultClose">دوباره بچرخان</button>
+    </div>
+  </div>
+
+  <script src="src/js/wheel.js"></script>
+</body>
+</html>
