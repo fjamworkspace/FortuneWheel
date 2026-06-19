@@ -14,19 +14,27 @@ const resultIcon   = document.getElementById('resultIcon');
 const resultText   = document.getElementById('resultText');
 const closeBtn     = document.getElementById('resultClose');
 
-/* ── HiDPI canvas setup ── */
-const LOGICAL_SIZE = 480;
-const DPR          = Math.min(window.devicePixelRatio || 1, 2);
-canvas.width  = LOGICAL_SIZE * DPR;
-canvas.height = LOGICAL_SIZE * DPR;
-ctx.scale(DPR, DPR);
-
 /* ── Geometry constants ── */
-const SIZE = LOGICAL_SIZE;
-const CX   = SIZE / 2;
-const CY   = SIZE / 2;
-const R    = CX - 6;        // wheel radius (px)
-const TAU  = Math.PI * 2;
+const TAU = Math.PI * 2;
+
+/* ── HiDPI canvas – dynamic sizing tied to CSS --wheel-size ── */
+let DPR, SIZE, CX, CY, R;
+
+function setupCanvas() {
+  const cssVal = getComputedStyle(document.documentElement)
+    .getPropertyValue('--wheel-size').trim();
+  const logical = parseInt(cssVal, 10) || 480;
+  DPR           = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width  = logical * DPR;
+  canvas.height = logical * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  SIZE = logical;
+  CX   = SIZE / 2;
+  CY   = SIZE / 2;
+  R    = CX - 6;
+}
+
+setupCanvas();
 
 /* ── Segments ── */
 const SEGMENTS = [
@@ -137,23 +145,24 @@ function drawWheel(angle) {
 }
 
 function drawSegmentLabel(seg, midAngle) {
-  /* Place text at the segment midpoint radially, but keep it horizontal. */
-  const dist = R * 0.60;
-  const tx   = CX + dist * Math.cos(midAngle);
-  const ty   = CY + dist * Math.sin(midAngle);
+  const dist  = R * 0.60;
+  const tx    = CX + dist * Math.cos(midAngle);
+  const ty    = CY + dist * Math.sin(midAngle);
+  const scale = SIZE / 480;
+  const px    = (n) => Math.max(1, Math.round(n * scale));
 
   ctx.save();
   ctx.textAlign    = 'center';
   ctx.textBaseline = 'middle';
 
   if (!seg.isPrize) {
-    ctx.font        = 'bold 28px Vazirmatn, Tahoma, sans-serif';
+    ctx.font        = `bold ${px(28)}px Vazirmatn, Tahoma, sans-serif`;
     ctx.fillStyle   = RED;
     ctx.shadowColor = RED;
     ctx.shadowBlur  = 14;
     ctx.fillText('پوچ', tx, ty);
   } else {
-    const lineH = 22;
+    const lineH = px(22);
     const lines  = seg.lines;
     const total  = lines.length;
 
@@ -161,17 +170,17 @@ function drawSegmentLabel(seg, midAngle) {
       const y = ty + (li - (total - 1) / 2) * lineH;
 
       if (li === 0) {
-        ctx.font        = 'bold 20px Vazirmatn, Tahoma, sans-serif';
+        ctx.font        = `bold ${px(20)}px Vazirmatn, Tahoma, sans-serif`;
         ctx.fillStyle   = GOLD;
         ctx.shadowColor = GOLD;
         ctx.shadowBlur  = 16;
       } else if (li === 1) {
-        ctx.font        = '13px Vazirmatn, Tahoma, sans-serif';
+        ctx.font        = `${px(13)}px Vazirmatn, Tahoma, sans-serif`;
         ctx.fillStyle   = '#bbbbbb';
         ctx.shadowColor = 'transparent';
         ctx.shadowBlur  = 0;
       } else {
-        ctx.font        = 'bold 14px Vazirmatn, Tahoma, sans-serif';
+        ctx.font        = `bold ${px(14)}px Vazirmatn, Tahoma, sans-serif`;
         ctx.fillStyle   = '#ff7043';
         ctx.shadowColor = '#ff7043';
         ctx.shadowBlur  = 8;
@@ -271,6 +280,18 @@ closeBtn.addEventListener('click', () => {
   overlay.classList.remove('visible');
   spinBtn.disabled = false;
 });
+
+/* ── Resize / orientation handling ── */
+let _resizeTimer;
+function onResize() {
+  clearTimeout(_resizeTimer);
+  _resizeTimer = setTimeout(() => {
+    setupCanvas();
+    drawWheel(rotation);
+  }, 150);
+}
+window.addEventListener('resize', onResize);
+window.addEventListener('orientationchange', () => setTimeout(onResize, 200));
 
 /* ── Initial draw ── */
 drawWheel(rotation);

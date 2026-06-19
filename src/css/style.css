@@ -30,13 +30,15 @@ html { font-size: 16px; scroll-behavior: smooth; }
 body {
   font-family: var(--font);
   background: var(--bg);
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
   direction: rtl;
   color: var(--white);
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
 }
 
 /* ── Background radial glow ── */
@@ -199,6 +201,7 @@ body {
 /* ── Spin button ── */
 .spin-btn {
   position: relative;
+  touch-action: manipulation;
   padding: 17px 76px;
   font-family: var(--font);
   font-size: 1.4rem;
@@ -357,18 +360,120 @@ body {
 }
 
 /* ── Responsive ── */
-@media (max-width: 560px) {
-  :root { --wheel-size: 310px; }
 
-  .title              { font-size: 1.9rem; }
-  .header-icon        { font-size: 2.2rem; }
-  .spin-btn           { padding: 14px 56px; font-size: 1.2rem; }
-  .result-card        { padding: 40px 28px 36px; }
-  .result-body .result-prize { font-size: 1.85rem; }
-  .center-cap         { width: 36px; height: 36px; }
+/* Tablet (≤ 1024 px) */
+@media (max-width: 1024px) {
+  :root { --wheel-size: 440px; }
+  .app { gap: 30px; }
 }
 
-@media (max-width: 360px) {
-  :root { --wheel-size: 270px; }
+/* Large phone / small tablet (≤ 768 px) */
+@media (max-width: 768px) {
+  :root { --wheel-size: 380px; }
+  .app { gap: 26px; padding: 24px 18px 40px; }
+  .title { font-size: 2.3rem; }
+  .spin-btn { padding: 16px 64px; font-size: 1.35rem; }
+  .result-card { padding: 44px 48px 40px; }
+}
+
+/* Medium phone (≤ 600 px) */
+@media (max-width: 600px) {
+  :root { --wheel-size: 320px; }
+  .app { gap: 22px; padding: 20px 16px 36px; }
+  .title { font-size: 2rem; }
+  .header-icon { font-size: 2.4rem; }
+  .spin-btn { padding: 15px 56px; font-size: 1.25rem; }
+  .result-card { padding: 40px 32px 36px; }
+  .result-body .result-prize { font-size: 2.1rem; }
+}
+
+/* Small phone (≤ 480 px) */
+@media (max-width: 480px) {
+  :root { --wheel-size: 292px; }
+  .app { gap: 18px; padding: 16px 14px 30px; }
+  .title { font-size: 1.9rem; }
+  .header-icon { font-size: 2.2rem; }
+  .spin-btn { padding: 14px 50px; font-size: 1.15rem; }
+  .result-card { padding: 36px 26px 32px; }
+  .result-body .result-prize { font-size: 1.9rem; }
+  .center-cap { width: 40px; height: 40px; }
+}
+
+/* Tiny phone (≤ 375 px) */
+@media (max-width: 375px) {
+  :root { --wheel-size: 268px; }
+  .app { gap: 14px; padding: 14px 12px 26px; }
+  .title { font-size: 1.75rem; }
+  .header-icon { font-size: 2rem; margin-bottom: 6px; }
   .spin-btn { padding: 13px 44px; font-size: 1.1rem; }
+  .center-cap { width: 36px; height: 36px; }
+  .center-cap__inner { width: 10px; height: 10px; }
+}
+
+/* Very tiny phone (≤ 320 px) */
+@media (max-width: 320px) {
+  :root { --wheel-size: 240px; }
+  .app { gap: 12px; }
+  .title { font-size: 1.55rem; }
+  .spin-btn { padding: 12px 36px; font-size: 1rem; }
+  .center-cap { width: 30px; height: 30px; }
+  .center-cap__inner { width: 8px; height: 8px; }
+}
+
+/* Disable hover lift on touch-only devices (prevents sticky hover) */
+@media (hover: none) {
+  .spin-btn:hover:not(:disabled) {
+    transform: none;
+    box-shadow:
+      0 0 22px var(--red-glow),
+      0 0 60px rgba(229, 57, 53, 0.22),
+      0 6px 20px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+  .result-close:hover {
+    transform: none;
+    box-shadow:
+      0 0 22px var(--red-glow),
+      0 4px 14px rgba(0, 0, 0, 0.45);
+  }
+}
+
+/* Landscape – moderate height (≤ 700 px tall, landscape) */
+@media (max-height: 700px) and (orientation: landscape) {
+  :root { --wheel-size: 300px; }
+  .app { gap: 12px; padding: 10px 20px 18px; }
+  .header-icon { font-size: 1.8rem; margin-bottom: 4px; }
+  .title { font-size: 1.8rem; }
+  .subtitle { display: none; }
+  .spin-btn { padding: 12px 48px; font-size: 1.1rem; }
+}
+
+/* Landscape – short phone screen (≤ 500 px tall, landscape) */
+@media (max-height: 500px) and (orientation: landscape) {
+  :root { --wheel-size: 220px; }
+  .app {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    padding: 8px 20px 12px;
+    align-items: center;
+    justify-content: center;
+  }
+  .app-header { flex: 0 0 100%; padding-bottom: 0; }
+  .wheel-section { flex: 0 0 auto; }
+  .spin-btn {
+    flex: 0 0 auto;
+    align-self: center;
+    padding: 12px 32px;
+    font-size: 0.95rem;
+  }
+  .subtitle { display: none; }
+  .title { font-size: 1.3rem; }
+  .header-icon { font-size: 1.4rem; margin-bottom: 2px; }
+  .center-cap { width: 26px; height: 26px; }
+  .center-cap__inner { width: 8px; height: 8px; }
+  .result-card { padding: 28px 24px 24px; max-width: 340px; }
+  .result-icon { font-size: 3.5rem; margin-bottom: 14px; }
+  .result-body .result-prize { font-size: 1.6rem; }
+  .result-close { margin-top: 20px; padding: 11px 36px; }
 }
